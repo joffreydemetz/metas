@@ -427,7 +427,7 @@ class MetasTest extends TestCase
             ->setMetaName($name, 'second');
 
         $this->assertCount(2, $metas->getElements());
-        $this->assertContains(['tag' => 'meta', 'attrs' => ['name' => $name, 'content' => 'second']], $metas->getElements());
+        $this->assertContains(['tag' => 'meta', 'closed' => false, 'content' => '', 'attrs' => ['name' => $name, 'content' => 'second']], $metas->getElements());
     }
 
     public function testThemeColorKeepsTenValuesInOrderThenThrows(): void
@@ -478,5 +478,109 @@ class MetasTest extends TestCase
         $metas = (new Metas())->register($manager)->set($key, $value);
 
         $this->assertSame($expected, array_column(array_column($metas->getElements(), 'attrs'), 'content', 'name'));
+    }
+
+    // ========================================
+    // 1.1.0
+    // ========================================
+
+    private function contents(Metas $metas, string $attr): array
+    {
+        return array_column(array_column($metas->getElements(), 'attrs'), 'content', $attr);
+    }
+
+    /** 1.1.0: the README's key worked only misspelled (setAvailibility) */
+    public function testTheAvailabilityKeyIsWrittenBothWays(): void
+    {
+        $metas = (new Metas())->register(new OgManager());
+
+        $metas->set('availability', 'in stock');
+        $this->assertSame('in stock', $this->contents($metas, 'property')['og:availability'] ?? null);
+
+        $metas->set('availibility', 'out of stock');
+        $this->assertSame('out of stock', $this->contents($metas, 'property')['og:availability'] ?? null);
+    }
+
+    /** 1.1.0 */
+    public function testKnowsTellsWhetherAKeyReachesAManager(): void
+    {
+        $metas = (new Metas())->register(new BaseManager())->register(new OgManager());
+
+        $this->assertTrue($metas->knows('title'));
+        $this->assertTrue($metas->knows('site-name'));
+        $this->assertTrue($metas->knows('availability'));
+        $this->assertFalse($metas->knows('ua-compatible'));
+        $this->assertFalse($metas->knows('container'));
+        $this->assertFalse((new Metas())->knows('title'));
+    }
+
+    /** 1.1.0: setContainer() is no key (it was called, and threw a TypeError) */
+    public function testTheContainerKeyIsIgnored(): void
+    {
+        $metas = $this->createMetas()->sets(['container' => 'x', 'title' => 'T']);
+
+        $this->assertCount(1, $metas->getElements());
+    }
+
+    /** 1.1.0: '0' is a value (it was dropped like '') */
+    public function testZeroIsAValue(): void
+    {
+        $metas = $this->createMetas()->register(new \JDZ\Metas\Manager\ProductManager());
+        $metas->sets(['keywords' => '0', 'price-amount' => '0']);
+
+        $this->assertSame('0', $this->contents($metas, 'name')['keywords'] ?? null);
+        $this->assertSame('0.00', $this->contents($metas, 'property')['product:price:amount'] ?? null);
+    }
+
+    /** 1.1.0: a limit given as a numeric string (YAML, env) cuts too (it was ignored) */
+    public function testANumericStringLimitCuts(): void
+    {
+        $metas = new Metas(['title_limit' => '12']);
+        $metas->register(new BaseManager());
+        $metas->set('title', 'One two three four five');
+
+        $this->assertSame('One two...', $metas->getElements()[0]['content']);
+    }
+
+    /** 1.1.0: a limit under 4 leaves no room for "...": a hard cut (the text came out longer than the limit) */
+    public function testATinyLimitIsAHardCut(): void
+    {
+        $metas = new Metas(['title_limit' => 2]);
+        $metas->register(new BaseManager());
+        $metas->set('title', 'abcdef');
+
+        $this->assertSame('ab', $metas->getElements()[0]['content']);
+    }
+
+    /** 1.1.0: every element has the same keys (only setTag() set closed and content) */
+    public function testEveryElementHasTheSameShape(): void
+    {
+        $metas = (new Metas())
+            ->setBase('https://example.com/')
+            ->setCharset('utf-8')
+            ->setTitle('T')
+            ->setMetaName('description', 'D')
+            ->setMetaProperty('og:title', 'O')
+            ->setMetaHttpEquiv('X-UA-Compatible', 'IE=edge')
+            ->setLink('canonical', 'https://example.com/');
+
+        foreach ($metas->getElements() as $element) {
+            $this->assertSame(['tag', 'closed', 'content', 'attrs'], array_keys($element), $element['tag']);
+        }
+
+        $this->assertFalse($metas->getElements()[0]['closed']);
+        $this->assertSame('', $metas->getElements()[0]['content']);
+    }
+
+    /** 1.1.0: only og:… is an Open Graph element (the pattern was not anchored) */
+    public function testOnlyAnOgPrefixSortsWithOpenGraph(): void
+    {
+        $metas = (new Metas())
+            ->setMetaProperty('xog:y', 'x')
+            ->setMetaName('twitter:card', 'summary')
+            ->setMetaProperty('og:title', 'O');
+
+        $names = array_map(fn($e) => $e['attrs']['property'] ?? $e['attrs']['name'], $metas->getElements());
+        $this->assertSame(['og:title', 'twitter:card', 'xog:y'], $names);
     }
 }

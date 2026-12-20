@@ -98,11 +98,14 @@ class IntegrationTest extends TestCase
         // Check price formatting
         $price = null;
         foreach ($elements as $el) {
-            if (isset($el['attrs']['property']) && $el['attrs']['property'] === 'product:price.amount') {
+            if (isset($el['attrs']['property']) && $el['attrs']['property'] === 'product:price:amount') {
                 $price = $el;
             }
         }
         $this->assertEquals('29.90', $price['attrs']['content']);
+
+        // 1.1.0: the Open Graph product vocabulary uses colons (it was product:price.amount / .currency)
+        $this->assertContains('product:price:currency', array_column(array_column($elements, 'attrs'), 'property'));
     }
 
     public function testAppleManager(): void
@@ -166,5 +169,17 @@ class IntegrationTest extends TestCase
 
         $elements = $metas->getElements();
         $this->assertCount(2, $elements);
+    }
+
+    /** 1.1.0: the value is read (it always wrote pinterest-rich-pin = false) */
+    public function testPinterestBlockRichPinsFollowsItsValue(): void
+    {
+        $metas = (new Metas())->register(new PinterestManager());
+
+        $metas->set('pinterest-block-rich-pins', 'false');
+        $this->assertSame([], $metas->getElements());
+
+        $metas->set('pinterest-block-rich-pins', '1');
+        $this->assertSame('false', $metas->getElements()[0]['attrs']['content']);
     }
 }

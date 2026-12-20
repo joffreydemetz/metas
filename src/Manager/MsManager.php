@@ -9,15 +9,29 @@
 
 namespace JDZ\Metas\Manager;
 
+/**
+ * Microsoft tile metas.
+ *
+ * Keys: msapplication-config, theme-color.
+ */
 class MsManager extends Manager
 {
   private bool $msBrowserConfigSupport;
 
+  /**
+   * @param bool  $msBrowserConfigSupport  whether the site serves a browserconfig.xml.
+   */
   public function __construct(bool $msBrowserConfigSupport = false)
   {
     $this->msBrowserConfigSupport = $msBrowserConfigSupport;
   }
 
+  /**
+   * `msapplication-config`: the browserconfig.xml URL with support (and a #F9F9F9
+   * `msapplication-tilecolor`), `none` without.
+   *
+   * @return $this
+   */
   public function setMsApplicationConfig(string $msconfig)
   {
     if (true === $this->msBrowserConfigSupport) {
@@ -29,6 +43,11 @@ class MsManager extends Manager
     return $this;
   }
 
+  /**
+   * `msapplication-tilecolor`, with browserconfig support only.
+   *
+   * @return $this
+   */
   public function setThemeColor(string $themeColor)
   {
     if (true === $this->msBrowserConfigSupport) {

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example 1
+ * Every manager, every key (needs jdz/data, a dev dependency).
  */
 
 require_once realpath(__DIR__ . '/../vendor/autoload.php');
@@ -20,7 +20,7 @@ $data = new jData();
 $data->set('title', 'Page title');
 $data->set('base', $baseUrl);
 $data->set('charset', 'utf-8');
-$data->set('ua-compatible', 'IE=edge');
+$data->set('x-ua-compatible', 'IE=edge');
 $data->set('content-style-type', '');
 $data->set('content-script-type', '');
 $data->set('fragment', '!');
@@ -67,7 +67,7 @@ $data->set('google-site-verification', '');
 $data->set('image', $baseUrl . 'image.jpg');
 $data->set('site-name', 'My own website');
 $data->set('type', 'website');
-$data->set('locale', 'fr-FR');
+$data->set('locale', 'fr_FR');
 $data->set('brand', '');
 $data->set('availability', '');
 $data->set('standard-price-amount', '');
@@ -105,8 +105,7 @@ if (true === $msieSupport) {
 
 # apple
 if (true === $appleSupport) {
-    $data->set('mobile-web-app-title', 'MyApp');
-    $data->set('mobile-web-app-status-bar-style', 'black');
+    $data->set('apple-mobile-web-app-status-bar-style', 'black');
 }
 
 try {
@@ -116,10 +115,11 @@ try {
     $metas->register(new \JDZ\Metas\Manager\MsManager($msieSupport));
     $metas->register(new \JDZ\Metas\Manager\GoogleManager());
     $metas->register(new \JDZ\Metas\Manager\OgManager());
-    // $metas->register(new \JDZ\Metas\Manager\TwitterManager());
-    // $metas->register(new \JDZ\Metas\Manager\FacebookManager());
-    // $metas->register(new \JDZ\Metas\Manager\ArticleManager());
-    // $metas->register(new \JDZ\Metas\Manager\PinterestManager());
+    $metas->register(new \JDZ\Metas\Manager\TwitterManager());
+    $metas->register(new \JDZ\Metas\Manager\FacebookManager());
+    $metas->register(new \JDZ\Metas\Manager\ArticleManager());
+    $metas->register(new \JDZ\Metas\Manager\PinterestManager());
+    $metas->register(new \JDZ\Metas\Manager\ProductManager());
     $metas->sets($data->all());
 
     $documentHead = $metas->getElements();
@@ -131,28 +131,23 @@ try {
         foreach ($elements as $element) {
             $head .= '<' . $element['tag'];
             foreach ($element['attrs'] as $key => $value) {
-                $head .= ' ' . $key . '="' . $value . '"';
+                $head .= ' ' . $key . '="' . htmlspecialchars($value, ENT_QUOTES) . '"';
             }
 
-            if (!empty($element['closed'])) {
-                $head .= '>';
-                if (!empty($element['content'])) {
-                    $head .= $element['content'];
-                }
-                $head .= '</' . $element['tag'] . '>' . "\n";
+            if ($element['closed']) {
+                $head .= '>' . htmlspecialchars($element['content']) . '</' . $element['tag'] . '>' . "\n";
             } else {
-                $head .= ' />' . "\n";
+                $head .= '>' . "\n";
             }
         }
         return $head;
     }
 
     echo 'HTML namespaces' . "\n\n";
-    echo '<html prefix="' . $documentNamespaces . '"> ' . "\n\n";
+    echo '<html prefix="' . htmlspecialchars($documentNamespaces) . '"> ' . "\n\n";
 
     echo '<head>' . "\n\n";
     echo printHead($documentHead);
 } catch (\Throwable $e) {
     echo $e->getMessage();
 }
-exit();

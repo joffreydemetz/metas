@@ -11,7 +11,16 @@ namespace JDZ\Metas\Manager;
 
 use JDZ\Metas\Metas;
 
+/**
+ * A set of keys for Metas::set(): each public set<Key>(string $value) method takes one
+ * (`site-name` -> setSiteName()).
+ */
 interface ManagerInterface
 {
+  /**
+   * Called by Metas::register(): the manager writes its elements to this container.
+   *
+   * @return $this
+   */
   public function setContainer(Metas $container);
 }

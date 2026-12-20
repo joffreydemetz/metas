@@ -1,165 +1,123 @@
 # JDZ Metas manager
 
-Utility to manage the head metas of a web page
+The `<head>` elements of a web page (title, metas, links), built from key/value pairs and returned in a fixed head order.
+
+## Requirements
+
+- PHP 8.2 or later (tested on 8.2 to 8.6)
+- ext-mbstring
 
 ## Installation
-
-To install the library, use Composer:
 
 ```sh
 composer require jdz/metas
 ```
 
-## Usage
-Here is an example of how to use the JDZ Metas manager:
+## How it works
+
+Register the managers you want, then give values by key. A key is the name of a manager method in kebab-case (or snake_case): `site-name` calls `setSiteName()` on every registered manager that has it, so `title` writes both `<title>` (BaseManager) and `og:title` (OgManager).
+
+- A value is cleaned before it reaches a manager: tags stripped, entities decoded, white space collapsed, `"` replaced by a space. It is plain text, so escape it when you render it (see [Rendering](#rendering)).
+- `null` and `''` set nothing; `'0'` is a value.
+- `title`, `seo-title` and `description` are cut to 90, 90 and 200 characters, at a word boundary, with `...`. Set your own limits with `<key>_limit` in the constructor config (an int or a numeric string; 0 disables the cut).
+- A key no registered manager knows is ignored without a notice. `knows($key)` tells you whether one does.
 
 ```php
-<?php
-$standalone = true;
-$cacheSupport = true;
-$appleSupport = true;
-$msieSupport = true;
-$baseUrl = 'https://localhost';
+use JDZ\Metas\Metas;
+use JDZ\Metas\Manager\BaseManager;
+use JDZ\Metas\Manager\OgManager;
 
-$data = [];
+$metas = (new Metas(['description_limit' => 160]))
+    ->register(new BaseManager())
+    ->register(new OgManager());
 
-# base 
-$data['title'] = 'Page title';
-$data['base'] = $baseUrl;
-$data['charset'] = 'utf-8';
-$data['ua-compatible'] = 'IE=edge';
-$data['content-style-type'] = '';
-$data['content-script-type'] = '';
-$data['fragment'] = '!';
-$data['viewport'] = 'width=device-width, initial-scale=1';
-$data['theme-light-color'] = '#888';
-$data['theme-dark-color'] = '#222';
+$metas->sets([
+    'title' => 'Page title',
+    'description' => 'My page description',
+    'url' => 'https://example.com/page/',
+    'site-name' => 'My website',
+]);
 
-if (true === $cacheSupport) {
-    $data['cache-control'] = 'private, max-age=86400';
-} else {
-    $data['cache-control'] = 'no-cache, no-store, must-revalidate';
-}
+$metas->knows('site-name');   // true
+$metas->knows('twitter-card'); // false: TwitterManager is not registered
 
-# base,og
-$data['title'] = 'Page title';
-$data['url'] = $baseUrl . 'page-url/';
-$data['description'] = 'My page description';
-
-# base,google
-$data['robots'] = 'noindex,nofollow';
-
-# base,article
-$data['author'] = 'Page author';
-
-# base,msie
-$data['theme-color'] = '#F9F9F9';
-
-# base,apple
-$data['application-name'] = 'AppName';
-if (false === $standalone) {
-    $data['mobile-web-app-capable'] = 'yes';
-}
-
-# google
-$data['google'] = '';
-$data['google-site-verification'] = '';
-
-# og
-$data['image'] = $baseUrl . 'image.jpg';
-$data['site-name'] = 'My own website';
-$data['type'] = 'website';
-$data['locale'] = 'fr-FR';
-$data['brand'] = 'My Brand';
-$data['availability'] = '';
-$data['standard-price-amount'] = '';
-
-# facebook
-$data['facebook-admins'] = '';
-$data['facebook-app-id'] = '';
-
-# twitter
-$data['twitter-card'] = 'summary';
-$data['twitter-creator'] = '';
-$data['twitter-site'] = '';
-
-# pinterest
-$data['pinterest'] = '';
-$data['pinterest-domain-verify'] = '';
-$data['pinterest-block-rich-pins'] = '';
-
-# product
-$data['plural-title'] = '';
-$data['price-amount'] = '';
-$data['price-currency'] = '';
-
-# article 
-$data['section'] = '';
-$data['published-time'] = '';
-$data['modified-time'] = '';
-
-# msie
-if (true === $msieSupport) {
-    $data['msapplication-config'] = $baseUrl . 'browserconfig.xml';
-} else {
-    $data['msapplication-config'] = 'none';
-}
-
-# apple
-if (true === $appleSupport) {
-    $data['mobile-web-app-title'] = 'MyApp';
-    $data['mobile-web-app-status-bar-style'] = 'black';
-}
-
-try {
-    $metas = new \JDZ\Metas\Metas();
-    $metas->register(new \JDZ\Metas\Manager\BaseManager());
-    $metas->register(new \JDZ\Metas\Manager\AppleManager($appleSupport));
-    $metas->register(new \JDZ\Metas\Manager\MsManager($msieSupport));
-    $metas->register(new \JDZ\Metas\Manager\GoogleManager());
-    $metas->register(new \JDZ\Metas\Manager\OgManager());
-    // ... article, facebook, pinterest, product, twitter
-    $metas->sets($data);
-
-    $documentHead = $metas->getElements();
-    $documentNamespaces = $metas->getNamespaces();
-
-    function printHead(array $elements): string
-    {
-        $head = '';
-        foreach ($elements as $element) {
-            $head .= '<' . $element['tag'];
-            foreach ($element['attrs'] as $key => $value) {
-                $head .= ' ' . $key . '="' . $value . '"';
-            }
-
-            if (!empty($element['closed'])) {
-                $head .= '>';
-                if (!empty($element['content'])) {
-                    $head .= $element['content'];
-                }
-                $head .= '</' . $element['tag'] . '>' . "\n";
-            } else {
-                $head .= ' />' . "\n";
-            }
-        }
-        return $head;
-    }
-
-    echo 'HTML namespaces' . "\n\n";
-    echo '<html prefix="' . $documentNamespaces . '"> ' . "\n\n";
-
-    echo '<head>' . "\n\n";
-    echo printHead($documentHead);
-
-} catch (\Throwable $e) {
-    echo $e->getMessage();
-}
-exit();
+$elements = $metas->getElements();
+$prefix = $metas->getNamespaces(); // og: http://ogp.me/ns#
 ```
 
+## Keys per manager
+
+| Manager | Keys |
+|---|---|
+| `BaseManager` | title, base, charset, x-ua-compatible, cache-control, expires, content-style-type, content-script-type, fragment, description, keywords, generator, robots, viewport, author, url (canonical link), application-name, mobile-web-app-capable, theme-color, theme-light-color, theme-dark-color, prefetch, preconnect |
+| `OgManager` | title, url, description, image, site-name, type, locale, brand, availability, standard-price-amount |
+| `TwitterManager` | twitter-card, twitter-creator, twitter-site |
+| `ArticleManager` | author, section, published-time, modified-time |
+| `ProductManager` | plural-title, price-amount, price-currency |
+| `AppleManager($appleAppSupport)` | application-name, mobile-web-app-capable, apple-mobile-web-app-status-bar-style |
+| `MsManager($msBrowserConfigSupport)` | msapplication-config, theme-color |
+| `GoogleManager` | google-site-verification, google |
+| `FacebookManager` | facebook-admins, facebook-app-id |
+| `PinterestManager` | pinterest, pinterest-domain-verify, pinterest-block-rich-pins |
+
+- `theme-color`, `theme-light-color` and `theme-dark-color` share one name: up to 10 theme-color metas, in call order; the 11th throws.
+- `price-amount` and `standard-price-amount` are written with two decimals (`29.9` gives `29.90`).
+- `pinterest-block-rich-pins`: any value but `0`, `false`, `no` or `off` writes `pinterest-rich-pin` = `false`.
+- Deprecated, removed in 2.0.0: `availibility` (use `availability`) and GoogleManager's `robots` (a no-op: BaseManager writes `robots`).
+
+A manager is any class implementing `ManagerInterface` (extend `Manager`): its public `set<Key>(string $value)` methods are its keys, and it writes through the container (`setTag`, `setMetaName`, `setMetaProperty`, `setMetaHttpEquiv`, `setLink`...).
+
+## API
+
+| Method | Does |
+|---|---|
+| `__construct(array $config = [])` | `<key>_limit` entries |
+| `register(ManagerInterface $manager)` | adds a manager |
+| `set(string $key, ?string $value)` / `sets(array $properties)` | gives values by key |
+| `knows(string $key): bool` | whether a registered manager takes the key |
+| `getElements(): array` | the elements, in head order |
+| `getNamespaces()` | the `prefix` attribute value (`og: http://ogp.me/ns#`) |
+| `setTitle()`, `setBase()`, `setCharset()`, `setTag()`, `setMetaName()`, `setMetaProperty()`, `setMetaHttpEquiv()`, `setLink()`, `addNamespace()` | write one element directly (no cleaning, no limit) |
+
+Head order: base, charset, viewport, fragment, http-equiv metas, canonical, robots, description, keywords, author, generator, application metas, theme-color, title, prefetch, preconnect, then `og:*`, `twitter:*`, `product:*` and every other element in call order. Setting an element twice replaces it.
+
+## Rendering
+
+Each element is `['tag' => string, 'closed' => bool, 'content' => string, 'attrs' => array]` (`closed` and `content` are on every element since 1.1.0). Nothing is escaped:
+
+```php
+function printHead(array $elements): string
+{
+    $head = '';
+    foreach ($elements as $element) {
+        $head .= '<' . $element['tag'];
+        foreach ($element['attrs'] as $name => $value) {
+            $head .= ' ' . $name . '="' . htmlspecialchars($value, ENT_QUOTES) . '"';
+        }
+
+        if ($element['closed']) {
+            $head .= '>' . htmlspecialchars($element['content']) . '</' . $element['tag'] . '>' . "\n";
+        } else {
+            $head .= '>' . "\n";
+        }
+    }
+    return $head;
+}
+
+echo '<html prefix="' . htmlspecialchars($metas->getNamespaces()) . '">';
+echo '<head>' . printHead($metas->getElements()) . '</head>';
+```
+
+A full example with every manager is in [examples/example.php](examples/example.php) (it uses `jdz/data`, a dev dependency).
+
+## Changelog and upgrade
+
+See [CHANGELOG.md](CHANGELOG.md). Version 2.0.0 requires PHP 8.5: read [UPGRADE.md](UPGRADE.md).
+
 ## License
+
 This project is licensed under the MIT License - see the LICENSE file for details.
 
 ## Author
+
 Joffrey Demetz - joffreydemetz.com

@@ -9,8 +9,19 @@
 
 namespace JDZ\Metas\Manager;
 
+/**
+ * Open Graph properties (`og:*`); each adds the `og: http://ogp.me/ns#` namespace.
+ *
+ * Keys: title, url, description, image, site-name, type, locale, brand,
+ * availability, standard-price-amount.
+ */
 class OgManager extends Manager
 {
+  /**
+   * `og:title`.
+   *
+   * @return $this
+   */
   public function setTitle(string $title)
   {
     $this->container->addNamespace('og: http://ogp.me/ns#');
@@ -18,6 +29,11 @@ class OgManager extends Manager
     return $this;
   }
 
+  /**
+   * `og:url`.
+   *
+   * @return $this
+   */
   public function setUrl(string $url)
   {
     $this->container->addNamespace('og: http://ogp.me/ns#');
@@ -25,6 +41,11 @@ class OgManager extends Manager
     return $this;
   }
 
+  /**
+   * `og:description`.
+   *
+   * @return $this
+   */
   public function setDescription(string $description)
   {
     $this->container->addNamespace('og: http://ogp.me/ns#');
@@ -32,6 +53,11 @@ class OgManager extends Manager
     return $this;
   }
 
+  /**
+   * `og:image` (an absolute URL).
+   *
+   * @return $this
+   */
   public function setImage(string $image)
   {
     $this->container->addNamespace('og: http://ogp.me/ns#');
@@ -39,6 +65,11 @@ class OgManager extends Manager
     return $this;
   }
 
+  /**
+   * `og:site_name`.
+   *
+   * @return $this
+   */
   public function setSiteName(string $siteName)
   {
     $this->container->addNamespace('og: http://ogp.me/ns#');
@@ -46,6 +77,11 @@ class OgManager extends Manager
     return $this;
   }
 
+  /**
+   * `og:type` (website, article, product...).
+   *
+   * @return $this
+   */
   public function setType(string $type)
   {
     $this->container->addNamespace('og: http://ogp.me/ns#');
@@ -53,6 +89,11 @@ class OgManager extends Manager
     return $this;
   }
 
+  /**
+   * `og:locale` (fr_FR).
+   *
+   * @return $this
+   */
   public function setLocale(string $locale)
   {
     $this->container->addNamespace('og: http://ogp.me/ns#');
@@ -60,6 +101,11 @@ class OgManager extends Manager
     return $this;
   }
 
+  /**
+   * `og:brand`.
+   *
+   * @return $this
+   */
   public function setBrand(string $brand)
   {
     $this->container->addNamespace('og: http://ogp.me/ns#');
@@ -67,13 +113,35 @@ class OgManager extends Manager
     return $this;
   }
 
-  public function setAvailibility(string $availability)
+  /**
+   * `og:availability` (in stock, out of stock...); key `availability` (1.1.0).
+   *
+   * @return $this
+   */
+  public function setAvailability(string $availability)
   {
     $this->container->addNamespace('og: http://ogp.me/ns#');
     $this->container->setMetaProperty('og:availability', $availability);
     return $this;
   }
 
+  /**
+   * The misspelt key `availibility`, kept for 1.x.
+   *
+   * @deprecated since 1.1.0, removed in 2.0.0: use setAvailability() (key `availability`).
+   *
+   * @return $this
+   */
+  public function setAvailibility(string $availability)
+  {
+    return $this->setAvailability($availability);
+  }
+
+  /**
+   * `og:price:standard_amount`, formatted with two decimals (29.9 -> 29.90).
+   *
+   * @return $this
+   */
   public function setStandardPriceAmount(string $price)
   {
     $price = number_format((float)$price, 2, '.', '');
