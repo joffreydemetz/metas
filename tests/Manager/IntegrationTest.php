@@ -59,8 +59,12 @@ class IntegrationTest extends TestCase
         $hasTitle = false;
         $hasOgTitle = false;
         foreach ($elements as $el) {
-            if ($el['tag'] === 'title') $hasTitle = true;
-            if (isset($el['attrs']['property']) && $el['attrs']['property'] === 'og:title') $hasOgTitle = true;
+            if ($el['tag'] === 'title') {
+                $hasTitle = true;
+            }
+            if (isset($el['attrs']['property']) && $el['attrs']['property'] === 'og:title') {
+                $hasOgTitle = true;
+            }
         }
 
         $this->assertTrue($hasTitle);

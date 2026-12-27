@@ -2,7 +2,7 @@
 
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
- * 
+ *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
@@ -17,10 +17,10 @@ use JDZ\Metas\Metas;
  */
 interface ManagerInterface
 {
-  /**
-   * Called by Metas::register(): the manager writes its elements to this container.
-   *
-   * @return $this
-   */
-  public function setContainer(Metas $container);
+    /**
+     * Called by Metas::register(): the manager writes its elements to this container.
+     *
+     * @return $this
+     */
+    public function setContainer(Metas $container);
 }

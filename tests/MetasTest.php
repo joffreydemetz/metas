@@ -383,7 +383,7 @@ class MetasTest extends TestCase
     {
         return array_map(
             fn(array $e) => $e['attrs']['name'] ?? $e['attrs']['property'] ?? (isset($e['attrs']['charset']) ? 'charset' : $e['tag']),
-            $metas->getElements()
+            $metas->getElements(),
         );
     }
 
@@ -402,7 +402,7 @@ class MetasTest extends TestCase
 
         $this->assertSame(
             ['base', 'charset', 'viewport', 'description', 'title', 'og:title', 'twitter:card', 'product:price:amount', 'custom'],
-            self::names($metas)
+            self::names($metas),
         );
     }
 

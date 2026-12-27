@@ -16,7 +16,7 @@ $baseUrl = 'https://localhost/';
 
 $data = new jData();
 
-# base 
+# base
 $data->set('title', 'Page title');
 $data->set('base', $baseUrl);
 $data->set('charset', 'utf-8');
@@ -91,7 +91,7 @@ $data->set('plural-title', '');
 $data->set('price-amount', '');
 $data->set('price-currency', '');
 
-# article 
+# article
 $data->set('section', '');
 $data->set('published-time', '');
 $data->set('modified-time', '');
