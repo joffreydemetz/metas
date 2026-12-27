@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
  *
@@ -18,10 +20,8 @@ class ArticleManager extends Manager
 {
     /**
      * `article:author`.
-     *
-     * @return $this
      */
-    public function setAuthor(string $author)
+    public function setAuthor(string $author): static
     {
         $this->container->setMetaProperty('article:author', $author);
         return $this;
@@ -29,10 +29,8 @@ class ArticleManager extends Manager
 
     /**
      * `article:section`.
-     *
-     * @return $this
      */
-    public function setSection(string $section)
+    public function setSection(string $section): static
     {
         $this->container->setMetaProperty('article:section', $section);
         return $this;
@@ -40,10 +38,8 @@ class ArticleManager extends Manager
 
     /**
      * `article:published_time` (ISO 8601).
-     *
-     * @return $this
      */
-    public function setPublishedTime(string $publishedTime)
+    public function setPublishedTime(string $publishedTime): static
     {
         $this->container->setMetaProperty('article:published_time', $publishedTime);
         return $this;
@@ -51,10 +47,8 @@ class ArticleManager extends Manager
 
     /**
      * `article:modified_time` (ISO 8601).
-     *
-     * @return $this
      */
-    public function setModifiedTime(string $modifiedTime)
+    public function setModifiedTime(string $modifiedTime): static
     {
         $this->container->setMetaProperty('article:modified_time', $modifiedTime);
         return $this;

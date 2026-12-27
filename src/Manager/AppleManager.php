@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
  *
@@ -16,23 +18,16 @@ namespace JDZ\Metas\Manager;
  */
 class AppleManager extends Manager
 {
-    private bool $appleAppSupport;
-
     /**
      * @param bool  $appleAppSupport  application-name also writes apple-mobile-web-app-capable (yes)
      *                                and apple-mobile-web-app-status-bar-style (black).
      */
-    public function __construct(bool $appleAppSupport = false)
-    {
-        $this->appleAppSupport = $appleAppSupport;
-    }
+    public function __construct(private readonly bool $appleAppSupport = false) {}
 
     /**
      * `apple-mobile-web-app-title`.
-     *
-     * @return $this
      */
-    public function setApplicationName(string $applicationName)
+    public function setApplicationName(string $applicationName): static
     {
         $this->container->setMetaName('apple-mobile-web-app-title', $applicationName);
 
@@ -46,10 +41,8 @@ class AppleManager extends Manager
 
     /**
      * `apple-mobile-web-app-capable` (yes).
-     *
-     * @return $this
      */
-    public function setMobileWebAppCapable(string $webAppCapable)
+    public function setMobileWebAppCapable(string $webAppCapable): static
     {
         $this->container->setMetaName('apple-mobile-web-app-capable', $webAppCapable);
         return $this;
@@ -57,10 +50,8 @@ class AppleManager extends Manager
 
     /**
      * `apple-mobile-web-app-status-bar-style` (default, black, black-translucent).
-     *
-     * @return $this
      */
-    public function setAppleMobileWebAppStatusBarStyle(string $webAppStatusBarStyle)
+    public function setAppleMobileWebAppStatusBarStyle(string $webAppStatusBarStyle): static
     {
         $this->container->setMetaName('apple-mobile-web-app-status-bar-style', $webAppStatusBarStyle);
         return $this;

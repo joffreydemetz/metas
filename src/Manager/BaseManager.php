@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
  *
@@ -22,10 +24,8 @@ class BaseManager extends Manager
 {
     /**
      * `<title>`.
-     *
-     * @return $this
      */
-    public function setTitle(string $title)
+    public function setTitle(string $title): static
     {
         $this->container->setTag('title', $title);
         return $this;
@@ -33,10 +33,8 @@ class BaseManager extends Manager
 
     /**
      * `<base href>`.
-     *
-     * @return $this
      */
-    public function setBase(string $href)
+    public function setBase(string $href): static
     {
         $this->container->setBase($href);
         return $this;
@@ -44,10 +42,8 @@ class BaseManager extends Manager
 
     /**
      * `<meta charset>` (utf-8).
-     *
-     * @return $this
      */
-    public function setCharset(string $charset)
+    public function setCharset(string $charset): static
     {
         $this->container->setCharset($charset);
         return $this;
@@ -55,10 +51,8 @@ class BaseManager extends Manager
 
     /**
      * `<meta http-equiv="X-UA-Compatible">` (IE=edge); key `x-ua-compatible`.
-     *
-     * @return $this
      */
-    public function setXUaCompatible(string $content)
+    public function setXUaCompatible(string $content): static
     {
         $this->container->setMetaHttpEquiv('X-UA-Compatible', $content);
         return $this;
@@ -66,10 +60,8 @@ class BaseManager extends Manager
 
     /**
      * `<meta http-equiv="cache-control">`.
-     *
-     * @return $this
      */
-    public function setCacheControl(string $policy)
+    public function setCacheControl(string $policy): static
     {
         $this->container->setMetaHttpEquiv('cache-control', $policy);
         return $this;
@@ -77,10 +69,8 @@ class BaseManager extends Manager
 
     /**
      * `<meta http-equiv="expires">`.
-     *
-     * @return $this
      */
-    public function setExpires(string $expires)
+    public function setExpires(string $expires): static
     {
         $this->container->setMetaHttpEquiv('expires', $expires);
         return $this;
@@ -88,10 +78,8 @@ class BaseManager extends Manager
 
     /**
      * `<meta http-equiv="Content-Style-Type">`.
-     *
-     * @return $this
      */
-    public function setContentStyleType(string $styleType)
+    public function setContentStyleType(string $styleType): static
     {
         $this->container->setMetaHttpEquiv('Content-Style-Type', $styleType);
         return $this;
@@ -99,10 +87,8 @@ class BaseManager extends Manager
 
     /**
      * `<meta http-equiv="Content-Script-Type">`.
-     *
-     * @return $this
      */
-    public function setContentScriptType(string $scriptType)
+    public function setContentScriptType(string $scriptType): static
     {
         $this->container->setMetaHttpEquiv('Content-Script-Type', $scriptType);
         return $this;
@@ -110,10 +96,8 @@ class BaseManager extends Manager
 
     /**
      * `<meta name="fragment">`.
-     *
-     * @return $this
      */
-    public function setFragment(string $fragment)
+    public function setFragment(string $fragment): static
     {
         $this->container->setMetaName('fragment', $fragment);
         return $this;
@@ -121,10 +105,8 @@ class BaseManager extends Manager
 
     /**
      * `<meta name="description">`; cut to `description_limit` (200).
-     *
-     * @return $this
      */
-    public function setDescription(string $description)
+    public function setDescription(string $description): static
     {
         $this->container->setMetaName('description', $description);
         return $this;
@@ -132,10 +114,8 @@ class BaseManager extends Manager
 
     /**
      * `<meta name="keywords">`.
-     *
-     * @return $this
      */
-    public function setKeywords(string $keywords)
+    public function setKeywords(string $keywords): static
     {
         $this->container->setMetaName('keywords', $keywords);
         return $this;
@@ -143,10 +123,8 @@ class BaseManager extends Manager
 
     /**
      * `<meta name="generator">`.
-     *
-     * @return $this
      */
-    public function setGenerator(string $generator)
+    public function setGenerator(string $generator): static
     {
         $this->container->setMetaName('generator', $generator);
         return $this;
@@ -154,10 +132,8 @@ class BaseManager extends Manager
 
     /**
      * `<meta name="robots">` (index, follow).
-     *
-     * @return $this
      */
-    public function setRobots(string $robots)
+    public function setRobots(string $robots): static
     {
         $this->container->setMetaName('robots', $robots);
         return $this;
@@ -165,10 +141,8 @@ class BaseManager extends Manager
 
     /**
      * `<meta name="viewport">`.
-     *
-     * @return $this
      */
-    public function setViewport(string $viewport)
+    public function setViewport(string $viewport): static
     {
         $this->container->setMetaName('viewport', $viewport);
         return $this;
@@ -176,10 +150,8 @@ class BaseManager extends Manager
 
     /**
      * `<meta name="author">`.
-     *
-     * @return $this
      */
-    public function setAuthor(string $author)
+    public function setAuthor(string $author): static
     {
         $this->container->setMetaName('author', $author);
         return $this;
@@ -187,10 +159,8 @@ class BaseManager extends Manager
 
     /**
      * `<link rel="canonical">`.
-     *
-     * @return $this
      */
-    public function setUrl(string $url)
+    public function setUrl(string $url): static
     {
         $this->container->setLink('canonical', $url);
         return $this;
@@ -198,10 +168,8 @@ class BaseManager extends Manager
 
     /**
      * `<meta name="application-name">`.
-     *
-     * @return $this
      */
-    public function setApplicationName(string $applicationName)
+    public function setApplicationName(string $applicationName): static
     {
         $this->container->setMetaName('application-name', $applicationName);
         return $this;
@@ -209,10 +177,8 @@ class BaseManager extends Manager
 
     /**
      * `<meta name="mobile-web-app-capable">` (yes).
-     *
-     * @return $this
      */
-    public function setMobileWebAppCapable(string $webAppCapable)
+    public function setMobileWebAppCapable(string $webAppCapable): static
     {
         $this->container->setMetaName('mobile-web-app-capable', $webAppCapable);
         return $this;
@@ -220,10 +186,8 @@ class BaseManager extends Manager
 
     /**
      * `<meta name="theme-color">`; up to 10 theme-color metas, in call order.
-     *
-     * @return $this
      */
-    public function setThemeColor(string $themeColor)
+    public function setThemeColor(string $themeColor): static
     {
         $this->container->setMetaName('theme-color', $themeColor);
         return $this;
@@ -231,10 +195,8 @@ class BaseManager extends Manager
 
     /**
      * `<meta name="theme-color" media="(prefers-color-scheme: light)">`.
-     *
-     * @return $this
      */
-    public function setThemeLightColor(string $themeColor)
+    public function setThemeLightColor(string $themeColor): static
     {
         $this->container->setMetaName('theme-color', $themeColor, ['media' => '(prefers-color-scheme: light)']);
         return $this;
@@ -242,10 +204,8 @@ class BaseManager extends Manager
 
     /**
      * `<meta name="theme-color" media="(prefers-color-scheme: dark)">`.
-     *
-     * @return $this
      */
-    public function setThemeDarkColor(string $themeColor)
+    public function setThemeDarkColor(string $themeColor): static
     {
         $this->container->setMetaName('theme-color', $themeColor, ['media' => '(prefers-color-scheme: dark)']);
         return $this;
@@ -253,10 +213,8 @@ class BaseManager extends Manager
 
     /**
      * `<link rel="prefetch">`.
-     *
-     * @return $this
      */
-    public function setPrefetch(string $url)
+    public function setPrefetch(string $url): static
     {
         $this->container->setLink('prefetch', $url);
         return $this;
@@ -264,10 +222,8 @@ class BaseManager extends Manager
 
     /**
      * `<link rel="preconnect">`.
-     *
-     * @return $this
      */
-    public function setPreconnect(string $url)
+    public function setPreconnect(string $url): static
     {
         $this->container->setLink('preconnect', $url);
         return $this;

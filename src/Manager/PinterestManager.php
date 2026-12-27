@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
  *
@@ -18,10 +20,8 @@ class PinterestManager extends Manager
 {
     /**
      * `<meta name="pinterest">` (nopin), with the message shown to whoever tries to pin.
-     *
-     * @return $this
      */
-    public function setPinterest(string $pinterest, string $message = '')
+    public function setPinterest(string $pinterest, string $message = ''): static
     {
         $attrs = [];
 
@@ -35,10 +35,8 @@ class PinterestManager extends Manager
 
     /**
      * `p:domain_verify`.
-     *
-     * @return $this
      */
-    public function setPinterestDomainVerify(string $domainVerify)
+    public function setPinterestDomainVerify(string $domainVerify): static
     {
         $this->container->setMetaName('p:domain_verify', $domainVerify);
         return $this;
@@ -47,10 +45,8 @@ class PinterestManager extends Manager
     /**
      * Block rich pins: `<meta name="pinterest-rich-pin" content="false">`.
      * A no, off, false or 0 value blocks nothing (1.1.0; any value blocked before).
-     *
-     * @return $this
      */
-    public function setPinterestBlockRichPins(string $blockRichPins)
+    public function setPinterestBlockRichPins(string $blockRichPins): static
     {
         if (\in_array(\strtolower(\trim($blockRichPins)), ['', '0', 'false', 'no', 'off'], true)) {
             return $this;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
  *
@@ -21,8 +23,42 @@ use JDZ\Metas\Manager\ManagerInterface;
  */
 class Metas
 {
-    public const TITLE_LIMIT_LENGTH = 90;
-    public const DESCRIPTION_LIMIT_LENGTH = 200;
+    public const int TITLE_LIMIT_LENGTH = 90;
+    public const int DESCRIPTION_LIMIT_LENGTH = 200;
+
+    /** The elements with a fixed place in the head; the others follow, by prefix then in call order. */
+    private const array POSITIONS = [
+        'base' => 1,
+        'charset' => 2,
+        'viewport' => 3,
+        'fragment' => 4,
+        'X-UA-Compatible' => 8,
+        'Content-Style-Type' => 9,
+        'Content-Script-Type' => 10,
+        'canonical' => 11,
+        'robots' => 12,
+        'googlebot' => 13,
+        'description' => 20,
+        'keywords' => 21,
+        'author' => 22,
+        'generator' => 23,
+        'expires' => 30,
+        'cache-control' => 31,
+        'msapplication-tilecolor' => 40,
+        'image_src' => 41,
+        'application-name' => 100,
+        'mobile-web-app-capable' => 101,
+        'apple-mobile-web-app-title' => 110,
+        'apple-mobile-web-app-capable' => 111,
+        'apple-mobile-web-app-status-bar-style' => 112,
+        'msapplication-config' => 113,
+        'google-site-verification' => 120,
+        'google' => 121,
+        'theme-color' => 130,
+        'title' => 199,
+        'prefetch' => 200,
+        'preconnect' => 201,
+    ];
 
     /** @var array<string, int|string> */
     private array $config;
@@ -50,10 +86,8 @@ class Metas
 
     /**
      * A namespace for the `<html prefix>` / `<head prefix>` attribute (`og: http://ogp.me/ns#`).
-     *
-     * @return $this
      */
-    public function addNamespace(string $ns)
+    public function addNamespace(string $ns): static
     {
         $this->ns[] = trim($ns);
         return $this;
@@ -61,20 +95,16 @@ class Metas
 
     /**
      * The namespaces added, once each, space-separated.
-     *
-     * @return string
      */
-    public function getNamespaces()
+    public function getNamespaces(): string
     {
         return implode(' ', \array_values(\array_unique($this->ns)));
     }
 
     /**
      * Add a manager: its set<Key>() methods become keys of set().
-     *
-     * @return $this
      */
-    public function register(ManagerInterface $manager)
+    public function register(ManagerInterface $manager): static
     {
         $manager->setContainer($this);
         $this->managers[] = $manager;
@@ -84,13 +114,13 @@ class Metas
     /**
      * set() each key.
      *
-     * @param array<string, string|null>  $properties
-     * @return $this
+     * @param array<string|int|float|bool|\Stringable|null>  $properties
      */
-    public function sets(array $properties)
+    public function sets(array $properties): static
     {
         foreach ($properties as $key => $value) {
-            $this->set($key, $value);
+            // a numeric key comes back from the array as an int
+            $this->set((string) $key, $value);
         }
         return $this;
     }
@@ -101,25 +131,18 @@ class Metas
      *
      * The value is cleaned (tags stripped, entities decoded, white space collapsed,
      * `"` replaced by a space) and cut to its `<key>_limit`. It is text, not HTML:
-     * the view escapes it. null and '' set nothing; '0' is a value (1.1.0).
-     *
-     * @return $this
+     * the view escapes it. null, '' and false set nothing; '0' is a value. A number, true
+     * or a Stringable is written as its string.
      */
-    public function set(string $key, ?string $value)
+    public function set(string $key, string|int|float|bool|\Stringable|null $value): static
     {
-        if (null === $value || '' === $value) {
-            return $this;
-        }
-
-        $value = $this->cleanText($value);
+        $value = $this->cleanText((string) $value);
 
         if ('' === $value) {
             return $this;
         }
 
-        if (isset($this->config[$key . '_limit'])) {
-            $value = $this->cutText($value, $this->config[$key . '_limit']);
-        }
+        $value = $this->cutText($value, (int) ($this->config[$key . '_limit'] ?? 0));
 
         if (null === ($method = $this->methodFor($key))) {
             return $this;
@@ -156,9 +179,8 @@ class Metas
      * An element with content and a closing tag (`<title>…</title>`).
      *
      * @param array<string, string>  $attrs
-     * @return $this
      */
-    public function setTag(string $tag, string $content, array $attrs = [])
+    public function setTag(string $tag, string $content, array $attrs = []): static
     {
         $position = $this->guessElementPosition($tag);
 
@@ -174,10 +196,8 @@ class Metas
 
     /**
      * `<base href>`.
-     *
-     * @return $this
      */
-    public function setBase(string $href)
+    public function setBase(string $href): static
     {
         $position = $this->guessElementPosition('base');
 
@@ -190,10 +210,8 @@ class Metas
 
     /**
      * `<title>`.
-     *
-     * @return $this
      */
-    public function setTitle(string $title)
+    public function setTitle(string $title): static
     {
         $this->setTag('title', $title);
         return $this;
@@ -204,11 +222,10 @@ class Metas
      * excepted: up to 10, in call order).
      *
      * @param array<string, string>  $attrs  more attributes (media...)
-     * @return $this
      *
-     * @throws \Exception  The 11th theme-color.
+     * @throws MetasException  The 11th theme-color.
      */
-    public function setMetaName(string $name, string $content, array $attrs = [])
+    public function setMetaName(string $name, string $content, array $attrs = []): static
     {
         $position = $this->guessElementPosition($name);
 
@@ -226,9 +243,8 @@ class Metas
      * `<meta property content>` (Open Graph, product, article...).
      *
      * @param array<string, string>  $attrs
-     * @return $this
      */
-    public function setMetaProperty(string $property, string $content, array $attrs = [])
+    public function setMetaProperty(string $property, string $content, array $attrs = []): static
     {
         $position = $this->guessElementPosition($property);
 
@@ -244,10 +260,8 @@ class Metas
 
     /**
      * `<meta http-equiv content>`.
-     *
-     * @return $this
      */
-    public function setMetaHttpEquiv(string $httpEquiv, string $content)
+    public function setMetaHttpEquiv(string $httpEquiv, string $content): static
     {
         $position = $this->guessElementPosition($httpEquiv);
 
@@ -261,10 +275,8 @@ class Metas
 
     /**
      * `<meta charset>`.
-     *
-     * @return $this
      */
-    public function setCharset(string $charset)
+    public function setCharset(string $charset): static
     {
         $position = $this->guessElementPosition('charset');
 
@@ -277,10 +289,8 @@ class Metas
 
     /**
      * `<link rel href>`.
-     *
-     * @return $this
      */
-    public function setLink(string $rel, string $href)
+    public function setLink(string $rel, string $href): static
     {
         $position = $this->guessElementPosition($rel);
 
@@ -295,8 +305,8 @@ class Metas
     /**
      * The elements in head order: base, charset, viewport... title, then og:*,
      * twitter:*, product:* and the others in call order. Each is
-     * `['tag' => string, 'closed' => bool, 'content' => string, 'attrs' => array]`
-     * (closed and content on every element since 1.1.0). Nothing is escaped.
+     * `['tag' => string, 'closed' => bool, 'content' => string, 'attrs' => array]`.
+     * Nothing is escaped.
      *
      * @return list<array{tag: string, closed: bool, content: string, attrs: array<string, string>}>
      */
@@ -332,186 +342,57 @@ class Metas
         ];
     }
 
-    private function guessElementPosition(string $element, bool $multiple = false): string
+    /**
+     * The key of an element: its 3-digit position in the head, then its name.
+     *
+     * @throws MetasException  The 11th theme-color.
+     */
+    private function guessElementPosition(string $element): string
     {
-        $position = 0;
-        $minimum  = 500;
-        $arrayPosition = 1;
+        $position = self::POSITIONS[$element] ?? $this->freePosition($element);
+        $key = \sprintf('%03d%s', $position, $element);
 
-        if (preg_match("/^og:.+$/", $element)) {
-            $minimum = 300;
-        } elseif (preg_match("/^twitter:.+$/", $element)) {
-            $minimum = 350;
-        } elseif (preg_match("/^product:.+$/", $element)) {
-            $minimum = 400;
-        } elseif ('theme-color' === $element) {
-            $multiple = true;
-            $position = 130;
-        } else {
-            switch ($element) {
-                case 'base':
-                    $position = 1;
-                    break;
+        if ('theme-color' !== $element) {
+            return $key;
+        }
 
-                case 'charset':
-                    $position = 2;
-                    break;
-
-                case 'viewport':
-                    $position = 3;
-                    break;
-
-                case 'fragment':
-                    $position = 4;
-                    break;
-
-                case 'X-UA-Compatible':
-                    $position = 8;
-                    break;
-
-                case 'Content-Style-Type':
-                    $position = 9;
-                    break;
-
-                case 'Content-Script-Type':
-                    $position = 10;
-                    break;
-
-                case 'canonical':
-                    $position = 11;
-                    break;
-
-                case 'robots':
-                    $position = 12;
-                    break;
-
-                case 'googlebot':
-                    $position = 13;
-                    break;
-
-                case 'description':
-                    $position = 20;
-                    break;
-
-                case 'keywords':
-                    $position = 21;
-                    break;
-
-                case 'author':
-                    $position = 22;
-                    break;
-
-                case 'generator':
-                    $position = 23;
-                    break;
-
-                case 'expires':
-                    $position = 30;
-                    break;
-
-                case 'cache-control':
-                    $position = 31;
-                    break;
-
-                case 'msapplication-tilecolor':
-                    $position = 40;
-                    break;
-
-                case 'image_src':
-                    $position = 41;
-                    break;
-
-                case 'application-name':
-                    $position = 100;
-                    break;
-
-                case 'mobile-web-app-capable':
-                    $position = 101;
-                    break;
-
-                case 'apple-mobile-web-app-title':
-                    $position = 110;
-                    break;
-
-                case 'apple-mobile-web-app-capable':
-                    $position = 111;
-                    break;
-
-                case 'apple-mobile-web-app-status-bar-style':
-                    $position = 112;
-                    break;
-
-                case 'msapplication-config':
-                    $position = 113;
-                    break;
-
-                case 'google-site-verification':
-                    $position = 120;
-                    break;
-
-                case 'google':
-                    $position = 121;
-                    break;
-
-                case 'title':
-                    $position = 199;
-                    break;
-
-                case 'prefetch':
-                    $position = 200;
-                    break;
-
-                case 'preconnect':
-                    $position = 201;
-                    break;
+        // up to 10 of them, with a two-digit index so that the 10th sorts after the 9th
+        for ($i = 1; $i <= 10; $i++) {
+            if (!isset($this->elements[\sprintf('%s%02d', $key, $i)])) {
+                return \sprintf('%s%02d', $key, $i);
             }
         }
 
-        if (0 === $position) {
-            // every key starts with its 3-digit position (the element name may hold digits too)
-            $taken = [];
-            foreach (\array_keys($this->elements) as $key) {
-                $taken[(int) \substr($key, 0, 3)] = true;
-            }
+        throw new MetasException('Not more than 10 elements per meta tag');
+    }
 
-            for ($_position = $minimum; $_position < 1000; $_position++) {
-                // the same element again takes its own place back
-                if (isset($this->elements[\str_pad((string) $_position, 3, '0', \STR_PAD_LEFT) . $element])) {
-                    $position = $_position;
-                    break;
-                }
+    /**
+     * The place of an element without a fixed one: its own when it is already there,
+     * else the first free one from the start of its group.
+     */
+    private function freePosition(string $element): int
+    {
+        $minimum = match (1) {
+            \preg_match('/^og:.+$/', $element) => 300,
+            \preg_match('/^twitter:.+$/', $element) => 350,
+            \preg_match('/^product:.+$/', $element) => 400,
+            default => 500,
+        };
 
-                if (isset($taken[$_position])) {
-                    continue;
-                }
+        // every key starts with its 3-digit position (the element name may hold digits too: an
+        // all-digit key is an int)
+        $taken = [];
+        foreach (\array_keys($this->elements) as $key) {
+            $taken[(int) \substr((string) $key, 0, 3)] = true;
+        }
 
-                $position = $_position;
-                break;
+        for ($position = $minimum; $position < 1000; $position++) {
+            if (isset($this->elements[\sprintf('%03d%s', $position, $element)]) || !isset($taken[$position])) {
+                return $position;
             }
         }
 
-        // for metas arrays (two-digit index, so the 10th sorts after the 9th)
-        if (true === $multiple) {
-            $pos = false;
-            while ($arrayPosition <= 10) {
-                $_pos = str_pad((string) $position, 3, '0', STR_PAD_LEFT) . $element . str_pad((string) $arrayPosition, 2, '0', STR_PAD_LEFT);
-
-                if (!isset($this->elements[$_pos])) {
-                    $pos = $_pos;
-                    break;
-                }
-
-                $arrayPosition++;
-            }
-
-            if (false === $pos) {
-                throw new \Exception('Not more than 10 elements per meta tag');
-            }
-        } else {
-            $pos = \str_pad((string) $position, 3, '0', \STR_PAD_LEFT) . $element;
-        }
-
-        return $pos;
+        return 0;
     }
 
     /**
@@ -523,35 +404,20 @@ class Metas
         $str = \html_entity_decode($str);
         $str = \strip_tags($str);
         $str = \htmlentities($str);
-        $str = (string) \preg_replace("/[\r\n\s]+/", ' ', $str);
+        $str = (string) \preg_replace('/[ \t\r\n\f\x0B]+/', ' ', $str);
         $str = \html_entity_decode($str);
-        $str = str_replace('"', ' ', $str);
+        $str = \str_replace('"', ' ', $str);
         $str = trim($str);
         return $str;
     }
 
     /**
-     * Cut a text to a limit, at a word boundary, with "...". A limit is an int or
-     * a numeric string (1.1.0; a string was read as a config key and the text came
-     * back uncut); under 4 there is no room for "...": a hard cut; 0 or less, no cut.
-     *
-     * @param int|string  $key  the limit, or a config key whose `<key>_limit` is the limit
+     * Cut a text to a limit, at a word boundary, with "...". Under 4 there is no room
+     * for "...": a hard cut; 0 or less, no cut.
      */
-    private function cutText(string $text, string|int $key): string
+    private function cutText(string $text, int $limit): string
     {
-        if ('' === $text) {
-            return $text;
-        }
-
-        if (\is_string($key) && !\is_numeric($key)) {
-            if (!isset($this->config[$key . '_limit'])) {
-                return $text;
-            }
-
-            $key = $this->config[$key . '_limit'];
-        }
-
-        if (!\is_numeric($key) || ($limit = (int) $key) <= 0) {
+        if ($limit <= 0) {
             return $text;
         }
 

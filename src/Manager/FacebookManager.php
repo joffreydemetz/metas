@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
  *
@@ -18,10 +20,8 @@ class FacebookManager extends Manager
 {
     /**
      * `fb:admins`; adds the `fb: http://ogp.me/ns/fb#` namespace.
-     *
-     * @return $this
      */
-    public function setFacebookAdmins(string $admins)
+    public function setFacebookAdmins(string $admins): static
     {
         $this->container->addNamespace('fb: http://ogp.me/ns/fb#');
         $this->container->setMetaProperty('fb:admins', $admins);
@@ -29,10 +29,8 @@ class FacebookManager extends Manager
     }
     /**
      * `fb:app_id`; adds the `fb: http://ogp.me/ns/fb#` namespace.
-     *
-     * @return $this
      */
-    public function setFacebookAppId(string $app_id)
+    public function setFacebookAppId(string $app_id): static
     {
         $this->container->addNamespace('fb: http://ogp.me/ns/fb#');
         $this->container->setMetaProperty('fb:app_id', $app_id);

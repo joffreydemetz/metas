@@ -2,23 +2,39 @@
 
 ## From 1.x to 2.0.0
 
-2.0.0 requires **PHP 8.5**. Until you move, stay on `^1.1`: 1.1.0 runs on PHP 8.2 to 8.6 without a deprecation and keeps receiving fixes on the `1.1` branch.
+2.0.0 requires **PHP 8.5** and runs on 8.6. What `getElements()` gives does not change. On PHP 8.2 to 8.4, stay on
+the 1.1 line (`^1.1`): it still gets fixes.
 
-### Requirements
-
-- PHP 8.5 or later; ext-mbstring.
-
-### Strict types
-
-Every file declares `strict_types=1`.
+If you only register the package's managers and call `set()` / `sets()`, there is nothing to change, unless you use
+a removed key.
 
 ### Removed
 
-- `OgManager::setAvailibility()` and the key `availibility`: use `setAvailability()` / `availability` (1.1.0).
-- `GoogleManager::setRobots()`: it did nothing; BaseManager writes `robots`.
+| 1.x | 2.0.0 |
+|---|---|
+| key `availibility`, `OgManager::setAvailibility()` | key `availability`, `OgManager::setAvailability()` |
+| `GoogleManager::setRobots()` (it did nothing) | `BaseManager` writes `robots` |
 
-### Changed
+An unknown key is ignored without a notice: look for `availibility` in your code before you update.
 
-- Fluent methods return `static`, `getNamespaces()` returns `string`, `ManagerInterface::setContainer()` returns `static`. A class overriding a manager setter or implementing `ManagerInterface` declares the same return types.
-- `Manager` is abstract and its `$container` is typed `Metas`.
-- The 11th theme-color throws a package exception (a subclass of `\Exception`: a `catch (\Exception)` still catches it).
+### Your own managers
+
+- `Manager` is abstract, and `$container` is `protected Metas $container`: a class that declares it again must give
+  it the same type.
+- `ManagerInterface::setContainer()` and every manager setter return `static`. A class that overrides one, or
+  implements the interface, declares it too:
+
+```php
+// 1.x
+public function setTitle(string $title)
+// 2.0.0
+public function setTitle(string $title): static
+```
+
+### Also in 2.0.0
+
+- The 11th theme-color throws a `JDZ\Metas\MetasException`. It extends `\Exception`: a `catch (\Exception)` still
+  catches it.
+- `declare(strict_types=1)` in every file. `set()` and `sets()` still take numbers, booleans and Stringables; an
+  array is a `TypeError`, as before.
+- PHPUnit 13 for the package's own tests.

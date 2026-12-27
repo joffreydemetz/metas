@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Every manager, every key (needs jdz/data, a dev dependency).
  */
 
-require_once realpath(__DIR__ . '/../vendor/autoload.php');
+require_once __DIR__ . '/../vendor/autoload.php';
 
 use JDZ\Utils\Data as jData;
 

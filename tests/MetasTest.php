@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace JDZ\Metas\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -8,6 +10,7 @@ use JDZ\Metas\Manager\AppleManager;
 use JDZ\Metas\Manager\ManagerInterface;
 use PHPUnit\Framework\TestCase;
 use JDZ\Metas\Metas;
+use JDZ\Metas\MetasException;
 use JDZ\Metas\Manager\BaseManager;
 use JDZ\Metas\Manager\OgManager;
 use JDZ\Metas\Manager\TwitterManager;
@@ -441,7 +444,7 @@ class MetasTest extends TestCase
 
         $this->assertSame($colors, array_column(array_column($metas->getElements(), 'attrs'), 'content'));
 
-        $this->expectException(\Exception::class);
+        $this->expectException(MetasException::class);
         $this->expectExceptionMessage('Not more than 10 elements per meta tag');
         $metas->setMetaName('theme-color', '#ffffff');
     }
@@ -489,16 +492,16 @@ class MetasTest extends TestCase
         return array_column(array_column($metas->getElements(), 'attrs'), 'content', $attr);
     }
 
-    /** 1.1.0: the README's key worked only misspelled (setAvailibility) */
-    public function testTheAvailabilityKeyIsWrittenBothWays(): void
+    /** 2.0.0: the misspelt key of 1.x is gone */
+    public function testOnlyTheRightSpellingOfAvailabilityIsAKey(): void
     {
         $metas = (new Metas())->register(new OgManager());
 
         $metas->set('availability', 'in stock');
-        $this->assertSame('in stock', $this->contents($metas, 'property')['og:availability'] ?? null);
-
         $metas->set('availibility', 'out of stock');
-        $this->assertSame('out of stock', $this->contents($metas, 'property')['og:availability'] ?? null);
+
+        $this->assertSame(['og:availability' => 'in stock'], $this->contents($metas, 'property'));
+        $this->assertFalse($metas->knows('availibility'));
     }
 
     /** 1.1.0 */
@@ -582,5 +585,72 @@ class MetasTest extends TestCase
 
         $names = array_map(fn($e) => $e['attrs']['property'] ?? $e['attrs']['name'], $metas->getElements());
         $this->assertSame(['og:title', 'twitter:card', 'xog:y'], $names);
+    }
+
+    // ========================================
+    // 2.0.0
+    // ========================================
+
+    public static function values(): array
+    {
+        return [
+            'an int' => [12, '12'],
+            'a float' => [29.9, '29.9'],
+            'zero' => [0, '0'],
+            'true' => [true, '1'],
+            'a Stringable' => [new class implements \Stringable {
+                public function __toString(): string
+                {
+                    return 'a <b>text</b>';
+                }
+            }, 'a text'],
+            'false' => [false, null],
+            'null' => [null, null],
+            'white space' => ["  \n", null],
+        ];
+    }
+
+    /** strict types: the values 1.x coerced are still taken, one by one and in a data bag */
+    #[DataProvider('values')]
+    public function testAValueIsWrittenAsItsString(string|int|float|bool|\Stringable|null $value, ?string $written): void
+    {
+        $this->assertSame($written, $this->contents($this->createMetas()->set('keywords', $value), 'name')['keywords'] ?? null);
+        $this->assertSame($written, $this->contents($this->createMetas()->sets(['keywords' => $value]), 'name')['keywords'] ?? null);
+    }
+
+    public function testANumericKeyOfADataBagIsIgnored(): void
+    {
+        $metas = $this->createMetas()->sets(['a value without a key', 'title' => 'T']);
+
+        $this->assertCount(1, $metas->getElements());
+    }
+
+    public function testAnAllDigitElementNameKeepsItsPlace(): void
+    {
+        $metas = (new Metas())->setMetaName('123', 'a')->setMetaName('other', 'b')->setMetaName('123', 'c');
+
+        $this->assertSame(['c', 'b'], array_column(array_column($metas->getElements(), 'attrs'), 'content'));
+    }
+
+    /** \s follows the locale: it matched the byte A0 of a letter, and wrote a space in its middle */
+    public function testCleaningKeepsUtf8WhateverTheLocale(): void
+    {
+        $locale = (string) setlocale(LC_CTYPE, '0');
+
+        try {
+            foreach (['C', 'fr_FR.UTF-8', 'French_France.1252', 'ru_RU.UTF-8'] as $name) {
+                setlocale(LC_CTYPE, $name);
+                $metas = $this->createMetas()->set('title', "Р  ок\t😅\u{00A0}à\r\nla\ffin");
+                $this->assertSame("Р ок 😅\u{00A0}à la fin", $metas->getElements()[0]['content'], $name);
+            }
+        } finally {
+            setlocale(LC_CTYPE, $locale);
+        }
+    }
+
+    public function testTheRobotsKeyBelongsToBaseManager(): void
+    {
+        $this->assertFalse((new Metas())->register(new \JDZ\Metas\Manager\GoogleManager())->knows('robots'));
+        $this->assertTrue((new Metas())->register(new BaseManager())->knows('robots'));
     }
 }

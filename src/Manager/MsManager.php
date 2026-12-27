@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
  *
@@ -16,23 +18,16 @@ namespace JDZ\Metas\Manager;
  */
 class MsManager extends Manager
 {
-    private bool $msBrowserConfigSupport;
-
     /**
      * @param bool  $msBrowserConfigSupport  whether the site serves a browserconfig.xml.
      */
-    public function __construct(bool $msBrowserConfigSupport = false)
-    {
-        $this->msBrowserConfigSupport = $msBrowserConfigSupport;
-    }
+    public function __construct(private readonly bool $msBrowserConfigSupport = false) {}
 
     /**
      * `msapplication-config`: the browserconfig.xml URL with support (and a #F9F9F9
      * `msapplication-tilecolor`), `none` without.
-     *
-     * @return $this
      */
-    public function setMsApplicationConfig(string $msconfig)
+    public function setMsApplicationConfig(string $msconfig): static
     {
         if (true === $this->msBrowserConfigSupport) {
             $this->container->setMetaName('msapplication-config', $msconfig);
@@ -45,10 +40,8 @@ class MsManager extends Manager
 
     /**
      * `msapplication-tilecolor`, with browserconfig support only.
-     *
-     * @return $this
      */
-    public function setThemeColor(string $themeColor)
+    public function setThemeColor(string $themeColor): static
     {
         if (true === $this->msBrowserConfigSupport) {
             $this->container->setMetaName('msapplication-tilecolor', $themeColor);

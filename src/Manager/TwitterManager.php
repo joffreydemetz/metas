@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
  *
@@ -18,10 +20,8 @@ class TwitterManager extends Manager
 {
     /**
      * `twitter:card` (summary, summary_large_image).
-     *
-     * @return $this
      */
-    public function setTwitterCard(string $card)
+    public function setTwitterCard(string $card): static
     {
         $this->container->setMetaName('twitter:card', $card);
         return $this;
@@ -29,10 +29,8 @@ class TwitterManager extends Manager
 
     /**
      * `twitter:creator` (@account).
-     *
-     * @return $this
      */
-    public function setTwitterCreator(string $creator)
+    public function setTwitterCreator(string $creator): static
     {
         $this->container->setMetaName('twitter:creator', $creator);
         return $this;
@@ -40,10 +38,8 @@ class TwitterManager extends Manager
 
     /**
      * `twitter:site` (@account).
-     *
-     * @return $this
      */
-    public function setTwitterSite(string $site)
+    public function setTwitterSite(string $site): static
     {
         $this->container->setMetaName('twitter:site', $site);
         return $this;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
  *
@@ -19,8 +21,6 @@ interface ManagerInterface
 {
     /**
      * Called by Metas::register(): the manager writes its elements to this container.
-     *
-     * @return $this
      */
-    public function setContainer(Metas $container);
+    public function setContainer(Metas $container): static;
 }

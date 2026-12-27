@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace JDZ\Metas\Tests\Manager;
 
 use PHPUnit\Framework\TestCase;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * (c) Joffrey Demetz <joffrey.demetz@gmail.com>
  *
@@ -19,10 +21,8 @@ class OgManager extends Manager
 {
     /**
      * `og:title`.
-     *
-     * @return $this
      */
-    public function setTitle(string $title)
+    public function setTitle(string $title): static
     {
         $this->container->addNamespace('og: http://ogp.me/ns#');
         $this->container->setMetaProperty('og:title', $title);
@@ -31,10 +31,8 @@ class OgManager extends Manager
 
     /**
      * `og:url`.
-     *
-     * @return $this
      */
-    public function setUrl(string $url)
+    public function setUrl(string $url): static
     {
         $this->container->addNamespace('og: http://ogp.me/ns#');
         $this->container->setMetaProperty('og:url', $url);
@@ -43,10 +41,8 @@ class OgManager extends Manager
 
     /**
      * `og:description`.
-     *
-     * @return $this
      */
-    public function setDescription(string $description)
+    public function setDescription(string $description): static
     {
         $this->container->addNamespace('og: http://ogp.me/ns#');
         $this->container->setMetaProperty('og:description', $description);
@@ -55,10 +51,8 @@ class OgManager extends Manager
 
     /**
      * `og:image` (an absolute URL).
-     *
-     * @return $this
      */
-    public function setImage(string $image)
+    public function setImage(string $image): static
     {
         $this->container->addNamespace('og: http://ogp.me/ns#');
         $this->container->setMetaProperty('og:image', $image);
@@ -67,10 +61,8 @@ class OgManager extends Manager
 
     /**
      * `og:site_name`.
-     *
-     * @return $this
      */
-    public function setSiteName(string $siteName)
+    public function setSiteName(string $siteName): static
     {
         $this->container->addNamespace('og: http://ogp.me/ns#');
         $this->container->setMetaProperty('og:site_name', $siteName);
@@ -79,10 +71,8 @@ class OgManager extends Manager
 
     /**
      * `og:type` (website, article, product...).
-     *
-     * @return $this
      */
-    public function setType(string $type)
+    public function setType(string $type): static
     {
         $this->container->addNamespace('og: http://ogp.me/ns#');
         $this->container->setMetaProperty('og:type', $type);
@@ -91,10 +81,8 @@ class OgManager extends Manager
 
     /**
      * `og:locale` (fr_FR).
-     *
-     * @return $this
      */
-    public function setLocale(string $locale)
+    public function setLocale(string $locale): static
     {
         $this->container->addNamespace('og: http://ogp.me/ns#');
         $this->container->setMetaProperty('og:locale', $locale);
@@ -103,10 +91,8 @@ class OgManager extends Manager
 
     /**
      * `og:brand`.
-     *
-     * @return $this
      */
-    public function setBrand(string $brand)
+    public function setBrand(string $brand): static
     {
         $this->container->addNamespace('og: http://ogp.me/ns#');
         $this->container->setMetaProperty('og:brand', $brand);
@@ -114,11 +100,9 @@ class OgManager extends Manager
     }
 
     /**
-     * `og:availability` (in stock, out of stock...); key `availability` (1.1.0).
-     *
-     * @return $this
+     * `og:availability` (in stock, out of stock...).
      */
-    public function setAvailability(string $availability)
+    public function setAvailability(string $availability): static
     {
         $this->container->addNamespace('og: http://ogp.me/ns#');
         $this->container->setMetaProperty('og:availability', $availability);
@@ -126,23 +110,9 @@ class OgManager extends Manager
     }
 
     /**
-     * The misspelt key `availibility`, kept for 1.x.
-     *
-     * @deprecated since 1.1.0, removed in 2.0.0: use setAvailability() (key `availability`).
-     *
-     * @return $this
-     */
-    public function setAvailibility(string $availability)
-    {
-        return $this->setAvailability($availability);
-    }
-
-    /**
      * `og:price:standard_amount`, formatted with two decimals (29.9 -> 29.90).
-     *
-     * @return $this
      */
-    public function setStandardPriceAmount(string $price)
+    public function setStandardPriceAmount(string $price): static
     {
         $price = number_format((float) $price, 2, '.', '');
         $this->container->addNamespace('og: http://ogp.me/ns#');

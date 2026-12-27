@@ -1,5 +1,34 @@
 # Changelog
 
+## 2.0.0 — 2026-12-27
+
+PHP >= 8.5, tested on 8.5 and 8.6. The same values give the same elements, in the same order. The 1.1 line
+stays open for fixes on PHP 8.2 to 8.4. How to move: [UPGRADE.md](UPGRADE.md).
+
+### Removed
+
+- `OgManager::setAvailibility()`, the key `availibility`: use `availability`.
+- `GoogleManager::setRobots()`, which did nothing.
+
+### Changed
+
+- `set()` declares every value it takes: `string|int|float|bool|\Stringable|null`. Numbers and Stringables were
+  converted without a word.
+- The 11th theme-color throws a `MetasException` (it extends `\Exception`).
+- `Manager` is abstract and its `$container` is typed.
+- Fluent methods return `static`, `getNamespaces()` a `string`; the constants are typed.
+- `declare(strict_types=1)` in every file.
+
+### Fixed
+
+- With a locale set (`setlocale()`), on Windows, a value could lose a character: a Cyrillic `Р` got a space in the
+  middle of its two bytes.
+- A `<key>_limit` that is neither an int nor a numeric string is no cut. It was read as the name of another limit.
+
+### Tests
+
+- PHPUnit 13.
+
 ## 1.1.0 — 2026-12-20
 
 PHP 8.2 to 8.6 compatibility; still `php >=8.2`. Read [UPGRADE.md](UPGRADE.md) for what 2.0.0 changes.
